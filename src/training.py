@@ -11,6 +11,7 @@ from src.contracts import (
     TARGET_REVISION,
     StrictRecord,
 )
+from src.train_panel import PANEL_DATASET, serialize_prompt
 
 if TYPE_CHECKING:
     from transformers import Qwen2ForCausalLM, Qwen2TokenizerFast
@@ -27,7 +28,9 @@ class Checkpoint(StrictRecord):
 
     @model_validator(mode="after")
     def validate_revisions(self) -> Self:
-        if (self.draft, self.target, self.dataset) != (DRAFT_REVISION, TARGET_REVISION, MBPP_REVISION):
+        if (self.draft, self.target) != (DRAFT_REVISION, TARGET_REVISION) or self.dataset not in (
+            MBPP_REVISION, PANEL_DATASET
+        ):
             raise ValueError("Checkpoint produced with incompatible model or dataset revisions")
         return self
 
@@ -50,12 +53,13 @@ def checkpoint(path: Path, stage: Stage) -> Checkpoint:
 
 
 def save_checkpoint(
-    folder: Path, model: "Qwen2ForCausalLM", tokenizer: "Qwen2TokenizerFast", stage: Stage, steps: int
+    folder: Path, model: "Qwen2ForCausalLM", tokenizer: "Qwen2TokenizerFast", stage: Stage, steps: int,
+    *, dataset: str = MBPP_REVISION,
 ) -> Checkpoint:
     folder.mkdir()
     model.save_pretrained(folder, safe_serialization=True)
     tokenizer.save_pretrained(folder)
-    metadata = Checkpoint(stage=stage, steps=steps)
+    metadata = Checkpoint(stage=stage, steps=steps, dataset=dataset)
     (folder / "glint.json").write_text(metadata.model_dump_json() + "\n")
     return checkpoint(folder, stage)
 
@@ -82,14 +86,7 @@ def coding_prompts(tokenizer: "Qwen2TokenizerFast", split: Literal["train", "val
         task = example["prompt"]
         if not isinstance(task, str) or not task.strip():
             raise ValueError("Missing sanitized MBPP prompt")
-        text = tokenizer.apply_chat_template(
-            [{"role": "user", "content": f"Write only Python code, without Markdown.\n{task}"}],
-            tokenize=False,
-            add_generation_prompt=True,
-        )
-        if not isinstance(text, str):
-            raise ValueError("Tokenizer did not return text")
-        prompts.append(text)
+        prompts.append(serialize_prompt(tokenizer, task))
     if not prompts:
         raise ValueError(f"Empty sanitized MBPP {split} split")
     return prompts

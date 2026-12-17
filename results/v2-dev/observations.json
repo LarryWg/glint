@@ -1,0 +1,372 @@
+{
+  "frozen_oracle": {
+    "checkpoint_provenance": {
+      "continued-sft": "36504d42303c004cd2a0eb0b907adb4e1d3a93c36cb3e22871c4a5e41ce5d66a",
+      "initial-sft": "ef92e02fa211e9f351d2ce08901522aee547df75111d4dc5c4cef82a27399063",
+      "sampling-fixed-grpo": "3a70389d02b373a5c433e017a1ceb60a0cf66be7cf7623392003259961a11084",
+      "stock": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25:f9523886352217ded3aeeef552b381af79d568c6d49a4b9e423288cea56b0a44"
+    },
+    "contexts": 16,
+    "depths": [
+      3,
+      5,
+      7,
+      10
+    ],
+    "draft_calls": 64,
+    "frozen_capture_sha256": "61894efc4376d29a2a8a46194adf814db0e4b82df15c7c6ad79a17339ea872e4",
+    "hardware": "NVIDIA A100-SXM4-80GB",
+    "paired_task_blocks": 2,
+    "per_task": {
+      "GlintLongV2/interval-coverage": {
+        "10": {
+          "continued-sft": 8.5,
+          "initial-sft": 8.5,
+          "sampling-fixed-grpo": 8.5,
+          "stock": 8.5
+        },
+        "3": {
+          "continued-sft": 3,
+          "initial-sft": 3,
+          "sampling-fixed-grpo": 3,
+          "stock": 3
+        },
+        "5": {
+          "continued-sft": 4.75,
+          "initial-sft": 4.75,
+          "sampling-fixed-grpo": 4.75,
+          "stock": 4.75
+        },
+        "7": {
+          "continued-sft": 6.25,
+          "initial-sft": 6.25,
+          "sampling-fixed-grpo": 6.25,
+          "stock": 6.25
+        }
+      },
+      "GlintLongV2/inventory": {
+        "10": {
+          "continued-sft": 6.625,
+          "initial-sft": 6.625,
+          "sampling-fixed-grpo": 6.625,
+          "stock": 7.375
+        },
+        "3": {
+          "continued-sft": 2.625,
+          "initial-sft": 2.625,
+          "sampling-fixed-grpo": 2.625,
+          "stock": 2.875
+        },
+        "5": {
+          "continued-sft": 4.25,
+          "initial-sft": 4.25,
+          "sampling-fixed-grpo": 4.25,
+          "stock": 4.5
+        },
+        "7": {
+          "continued-sft": 5.5,
+          "initial-sft": 5.5,
+          "sampling-fixed-grpo": 5.5,
+          "stock": 6
+        }
+      }
+    },
+    "projection_sha256": "b2d606a5045e42db17e3e2d91975faa68badea61d134807d23dedf4c77b0b87c",
+    "scope": "Frozen target-trajectory proxy; not native SGLang acceptance, throughput, or lossless serving.",
+    "task_equal_weight_mean_matching_draft_tokens": {
+      "10": {
+        "continued-sft": 7.5625,
+        "continued_sft_minus_stock": -0.375,
+        "grpo_minus_continued_sft": 0.0,
+        "initial-sft": 7.5625,
+        "sampling-fixed-grpo": 7.5625,
+        "serial-target-oracle-ceiling": 10.0,
+        "stock": 7.9375
+      },
+      "3": {
+        "continued-sft": 2.8125,
+        "continued_sft_minus_stock": -0.125,
+        "grpo_minus_continued_sft": 0.0,
+        "initial-sft": 2.8125,
+        "sampling-fixed-grpo": 2.8125,
+        "serial-target-oracle-ceiling": 3.0,
+        "stock": 2.9375
+      },
+      "5": {
+        "continued-sft": 4.5,
+        "continued_sft_minus_stock": -0.125,
+        "grpo_minus_continued_sft": 0.0,
+        "initial-sft": 4.5,
+        "sampling-fixed-grpo": 4.5,
+        "serial-target-oracle-ceiling": 5.0,
+        "stock": 4.625
+      },
+      "7": {
+        "continued-sft": 5.875,
+        "continued_sft_minus_stock": -0.25,
+        "grpo_minus_continued_sft": 0.0,
+        "initial-sft": 5.875,
+        "sampling-fixed-grpo": 5.875,
+        "serial-target-oracle-ceiling": 7.0,
+        "stock": 6.125
+      }
+    }
+  },
+  "record": "glint-v2-development-r1",
+  "scope": "Development observations only; no held-out result, valid speedup, quality claim, or compute match.",
+  "serving": {
+    "measurements": [
+      {
+        "cell": {
+          "batch": 1,
+          "config": "7B_sft_draft",
+          "depth": 7,
+          "mode": "greedy",
+          "repeat": 0
+        },
+        "greedy_exact_vs_target": true,
+        "stats": {
+          "length_stops": 1,
+          "native_accepted_per_verify": 4.065,
+          "native_completion_per_verify": 5.05,
+          "output_length_p50": 505.0,
+          "output_length_p95": 512,
+          "output_tokens": 1010,
+          "pooled_itl_ms": 5.126788138888889,
+          "requests": 2,
+          "tok_per_sec": 193.5483240189368,
+          "ttft_p50_ms": 24.881431,
+          "ttft_p95_ms": 25.066043,
+          "verifications": 200,
+          "zero_verifications": 0
+        }
+      },
+      {
+        "cell": {
+          "batch": 1,
+          "config": "7B_base_draft",
+          "depth": 7,
+          "mode": "greedy",
+          "repeat": 0
+        },
+        "greedy_exact_vs_target": false,
+        "stats": {
+          "length_stops": 1,
+          "native_accepted_per_verify": 4.411428571428571,
+          "native_completion_per_verify": 5.382857142857143,
+          "output_length_p50": 471.0,
+          "output_length_p95": 512,
+          "output_tokens": 942,
+          "pooled_itl_ms": 4.799416429787234,
+          "requests": 2,
+          "tok_per_sec": 206.4132415793111,
+          "ttft_p50_ms": 25.7499505,
+          "ttft_p95_ms": 26.543223,
+          "verifications": 175,
+          "zero_verifications": 0
+        }
+      },
+      {
+        "cell": {
+          "batch": 1,
+          "config": "7B_grpo_draft",
+          "depth": 7,
+          "mode": "greedy",
+          "repeat": 0
+        },
+        "greedy_exact_vs_target": false,
+        "stats": {
+          "length_stops": 1,
+          "native_accepted_per_verify": 4.268571428571429,
+          "native_completion_per_verify": 5.251428571428572,
+          "output_length_p50": 459.5,
+          "output_length_p95": 512,
+          "output_tokens": 919,
+          "pooled_itl_ms": 4.9238230894220285,
+          "requests": 2,
+          "tok_per_sec": 201.33832273475053,
+          "ttft_p50_ms": 24.335665,
+          "ttft_p95_ms": 25.029541,
+          "verifications": 175,
+          "zero_verifications": 0
+        }
+      },
+      {
+        "cell": {
+          "batch": 1,
+          "config": "7B_baseline",
+          "depth": null,
+          "mode": "greedy",
+          "repeat": 0
+        },
+        "greedy_exact_vs_target": true,
+        "stats": {
+          "length_stops": 1,
+          "native_accepted_per_verify": null,
+          "native_completion_per_verify": null,
+          "output_length_p50": 505.0,
+          "output_length_p95": 512,
+          "output_tokens": 1010,
+          "pooled_itl_ms": 10.610002538690477,
+          "requests": 2,
+          "tok_per_sec": 94.04640729856982,
+          "ttft_p50_ms": 21.9583065,
+          "ttft_p95_ms": 21.992822,
+          "verifications": 0,
+          "zero_verifications": 0
+        }
+      }
+    ],
+    "primary": {
+      "compute_matched_control": false,
+      "greedy_token_equality": null,
+      "interval_95": null,
+      "meets_target": false,
+      "natural_length_gate": null,
+      "speed_ratio": null
+    },
+    "reported_summary_sha256": "3bebbcda79b615a593e57b3a85e9d4b912c72c81ace2a7d553aff122945639d8",
+    "scope": "Two authored examples, one repeat, concurrency 1, 7 draft guesses / width 8, cap 512. Different outputs invalidate a speed claim."
+  },
+  "training": {
+    "continued_teacher_sft": {
+      "steps": [],
+      "summary": {
+        "checkpoint_weights_sha256": "36504d42303c004cd2a0eb0b907adb4e1d3a93c36cb3e22871c4a5e41ce5d66a",
+        "context": "prompt",
+        "group_size": 1,
+        "mode": "continued-sft",
+        "proposal_tokens": 7,
+        "run_id": "v2-proof-sft-k7",
+        "seed": 42,
+        "sft_source_weights_sha256": "ef92e02fa211e9f351d2ce08901522aee547df75111d4dc5c4cef82a27399063",
+        "steps": 5,
+        "temperature": null,
+        "training_completion_token_kind": "greedy target labels",
+        "training_completion_tokens": 35,
+        "training_wall_scope": "Training and target label generation after model loading/context preparation; excludes checkpointing and remote boot.",
+        "training_wall_seconds": 1.9986412999999992
+      }
+    },
+    "original_grpo": {
+      "steps": [
+        {
+          "frac_reward_zero_std": 1.0,
+          "mean_accept_length": 5.0,
+          "reward_std": 0.0,
+          "sampled_groups": 1,
+          "step": 1
+        },
+        {
+          "frac_reward_zero_std": 1.0,
+          "mean_accept_length": 7.0,
+          "reward_std": 0.0,
+          "sampled_groups": 2,
+          "step": 2
+        },
+        {
+          "frac_reward_zero_std": 1.0,
+          "mean_accept_length": 0.0,
+          "reward_std": 0.0,
+          "sampled_groups": 3,
+          "step": 3
+        },
+        {
+          "frac_reward_zero_std": 1.0,
+          "mean_accept_length": 7.0,
+          "reward_std": 0.0,
+          "sampled_groups": 4,
+          "step": 4
+        },
+        {
+          "frac_reward_zero_std": 1.0,
+          "mean_accept_length": 3.0,
+          "reward_std": 0.0,
+          "sampled_groups": 5,
+          "step": 5
+        }
+      ],
+      "summary": {
+        "checkpoint_weights_sha256": "ef92e02fa211e9f351d2ce08901522aee547df75111d4dc5c4cef82a27399063",
+        "context": "prompt",
+        "group_size": 8,
+        "mode": "grpo",
+        "proposal_tokens": 7,
+        "run_id": "v2-proof-grpo-k7",
+        "seed": 42,
+        "sft_source_weights_sha256": "ef92e02fa211e9f351d2ce08901522aee547df75111d4dc5c4cef82a27399063",
+        "steps": 5,
+        "temperature": 0.8,
+        "training_completion_token_kind": "on-policy proposals",
+        "training_completion_tokens": 280,
+        "training_wall_scope": "Training and target label generation after model loading/context preparation; excludes checkpointing and remote boot.",
+        "training_wall_seconds": 3.3002784409999997
+      }
+    },
+    "sampling_fixed_grpo": {
+      "steps": [
+        {
+          "frac_reward_zero_std": 0.0,
+          "mean_accept_length": 4.5,
+          "reward_std": 0.9258201122283936,
+          "sampled_groups": 1,
+          "step": 1,
+          "unique_proposals": 3
+        },
+        {
+          "frac_reward_zero_std": 0.0,
+          "mean_accept_length": 6.125,
+          "reward_std": 2.4748737812042236,
+          "sampled_groups": 2,
+          "step": 2,
+          "unique_proposals": 2
+        },
+        {
+          "frac_reward_zero_std": 1.0,
+          "mean_accept_length": 0.0,
+          "reward_std": 0.0,
+          "sampled_groups": 3,
+          "step": 3,
+          "unique_proposals": 3
+        },
+        {
+          "frac_reward_zero_std": 0.0,
+          "mean_accept_length": 6.5,
+          "reward_std": 1.4142135381698608,
+          "sampled_groups": 4,
+          "step": 4,
+          "unique_proposals": 2
+        },
+        {
+          "frac_reward_zero_std": 1.0,
+          "mean_accept_length": 3.0,
+          "reward_std": 0.0,
+          "sampled_groups": 5,
+          "step": 5,
+          "unique_proposals": 6
+        }
+      ],
+      "summary": {
+        "checkpoint_weights_sha256": "3a70389d02b373a5c433e017a1ceb60a0cf66be7cf7623392003259961a11084",
+        "context": "prompt",
+        "group_size": 8,
+        "mode": "grpo",
+        "proposal_tokens": 7,
+        "rollout_policy": {
+          "repetition_penalty": 1.0,
+          "top_k": 0,
+          "top_p": 1.0
+        },
+        "run_id": "v2-sampling-only-k7",
+        "seed": 42,
+        "sft_source_weights_sha256": "ef92e02fa211e9f351d2ce08901522aee547df75111d4dc5c4cef82a27399063",
+        "steps": 5,
+        "temperature": 0.8,
+        "training_completion_token_kind": "on-policy proposals",
+        "training_completion_tokens": 280,
+        "training_wall_scope": "Training and target label generation after model loading/context preparation; excludes checkpointing and remote boot.",
+        "training_wall_seconds": 3.565557865999999
+      }
+    }
+  }
+}

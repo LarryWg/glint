@@ -6,6 +6,7 @@ import modal
 WEIGHTS = Path("/weights")
 VOLUME = os.environ.get("GLINT_VOLUME", "glint-specdecode-v1")
 SFT_PATH = WEIGHTS / "sft-draft"
+PANEL_SFT_ROOT = WEIGHTS / "panel-sft-runs"
 GRPO_PATH = WEIGHTS / "grpo-draft"
 STEPS_PATH = WEIGHTS / "grpo_metrics.jsonl"
 SGLANG = "0.5.9"
@@ -19,13 +20,13 @@ COMMON = (
     "aiohttp==3.13.3",
 )
 CACHE = {"HF_HOME": "/weights/cache", "HF_HUB_DISABLE_TELEMETRY": "1", "GLINT_VOLUME": VOLUME}
-TRAIN_IMAGE = (
+TRAIN_BASE = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("libgomp1")
     .pip_install(*COMMON, "torch==2.8.0", "accelerate==1.11.0", "trl==0.24.0")
     .env(CACHE)
-    .add_local_python_source("src")
 )
+TRAIN_IMAGE = TRAIN_BASE.add_local_python_source("src")
 
 
 def verify_volume(volume: modal.Volume, directory: str, steps: int) -> None:
@@ -37,6 +38,6 @@ def verify_volume(volume: modal.Volume, directory: str, steps: int) -> None:
         if files.get(name, 0) <= 0:
             raise FileNotFoundError(f"Missing committed file: /weights/{directory}/{name}")
     manifest = Checkpoint.model_validate_json(b"".join(volume.read_file(f"/{directory}/glint.json")))
-    if manifest.steps != steps or f"{manifest.stage}-draft" != directory:
+    if manifest.steps != steps or f"{manifest.stage}-draft" != Path(directory).name:
         raise ValueError("Committed checkpoint metadata disagrees with this run")
     print(f"{VOLUME}: /weights/{directory} ({steps} steps): {files}")

@@ -11,7 +11,7 @@ from time import monotonic, perf_counter_ns
 from typing import Literal
 
 import aiohttp
-from pydantic import BaseModel, ConfigDict, NonNegativeInt, PositiveFloat, PositiveInt
+from pydantic import BaseModel, ConfigDict, NonNegativeInt, PositiveFloat, PositiveInt, field_validator
 
 from src.contracts import (
     BASE,
@@ -38,12 +38,15 @@ class Meta(BaseModel):
     finish_reason: dict[str, object] | None
     spec_accept_length: PositiveFloat | None = None
     spec_verify_ct: PositiveInt | None = None
+    spec_accept_token_num: NonNegativeInt | None = None
+    spec_draft_token_num: PositiveInt | None = None
 
 
 class Event(BaseModel):
     model_config = ConfigDict(strict=True)
     text: str
     meta_info: Meta
+    output_ids: list[int] | None = None
 
 
 class Observation(StrictRecord):
@@ -53,6 +56,10 @@ class Observation(StrictRecord):
     decode_ns: NonNegativeInt
     gaps: NonNegativeInt
     verifications: PositiveInt | None
+    accepted: NonNegativeInt | None = None
+    drafted: PositiveInt | None = None
+    output_ids: list[int] | None = None
+    stop_type: Literal["stop", "length"] | None = None
 
 
 class Trial(StrictRecord):
@@ -71,6 +78,7 @@ class StreamTrace:
         self.first_count = 0
         self.count = 0
         self.finished: Event | None = None
+        self.ids: list[int] | None = None
 
     def observe(self, event: Event, now_ns: int) -> None:
         meta = event.meta_info
@@ -86,6 +94,12 @@ class StreamTrace:
             if self.first_ns is None:
                 self.first_ns = now_ns
                 self.first_count = self.count
+        if event.output_ids is not None:
+            if any(token < 0 for token in event.output_ids):
+                raise ValueError("Invalid native output token ID")
+            if self.ids is not None and event.output_ids[: len(self.ids)] != self.ids:
+                raise ValueError("Expected cumulative native output IDs")
+            self.ids = event.output_ids
         if meta.finish_reason is not None:
             if meta.finish_reason.get("matched") == "NaN happened":
                 raise ValueError("SGLang reported a non-finite or invalid token")
@@ -98,7 +112,8 @@ class StreamTrace:
             raise ValueError("No completed SGLang token stream")
         meta = self.finished.meta_info
         no_verification = self.count == 1 and not (
-            {"spec_accept_length", "spec_verify_ct"} & meta.model_fields_set
+            {"spec_accept_length", "spec_verify_ct", "spec_accept_token_num", "spec_draft_token_num"}
+            & meta.model_fields_set
         )
         if self.speculative and not no_verification:
             if meta.spec_accept_length is None or meta.spec_verify_ct is None:
@@ -107,6 +122,17 @@ class StreamTrace:
                 raise ValueError("SGLang speculative counters disagree")
         elif meta.spec_accept_length is not None or meta.spec_verify_ct is not None:
             raise ValueError("Unexpected speculative metrics for baseline")
+        if (meta.spec_accept_token_num is None) != (meta.spec_draft_token_num is None):
+            raise ValueError("Partial native accepted/drafted token counters")
+        if meta.spec_accept_token_num is not None and (
+            not self.speculative
+            or meta.spec_verify_ct is None
+            or meta.spec_draft_token_num is None
+            or meta.spec_accept_token_num > meta.spec_draft_token_num
+        ):
+            raise ValueError("Invalid native accepted/drafted token counters")
+        finish = meta.finish_reason
+        stop_type: Literal["stop", "length"] = "length" if finish and finish.get("type") == "length" else "stop"
         return Observation(
             text=self.finished.text,
             tokens=self.count,
@@ -114,10 +140,21 @@ class StreamTrace:
             decode_ns=self.last_ns - self.first_ns,
             gaps=self.count - self.first_count,
             verifications=meta.spec_verify_ct,
+            accepted=meta.spec_accept_token_num,
+            drafted=meta.spec_draft_token_num,
+            output_ids=self.finished.output_ids,
+            stop_type=stop_type,
         )
 
 
-def server_args(config: Config) -> list[str]:
+def server_args(
+    config: Config, *, guesses: int | None = None, context: int = 2048, seed: int = SEED,
+    draft_path: str | None = None,
+) -> list[str]:
+    if guesses is not None and (config == BASELINE or guesses not in (3, 5, 7, 10)):
+        raise ValueError("Unsupported linear draft depth")
+    if not 2048 <= context <= 8192 or seed < 0 or (config in (BASELINE, BASE) and draft_path is not None):
+        raise ValueError("Invalid serving configuration")
     args = [
         sys.executable,
         "-m",
@@ -133,11 +170,11 @@ def server_args(config: Config) -> list[str]:
         "--dtype",
         "bfloat16",
         "--context-length",
-        "2048",
+        str(context),
         "--mem-fraction-static",
         "0.78",
         "--random-seed",
-        str(SEED),
+        str(seed),
         "--max-running-requests",
         "32",
         "--cuda-graph-max-bs",
@@ -152,7 +189,8 @@ def server_args(config: Config) -> list[str]:
         "1",
     ]
     if config != BASELINE:
-        draft = {BASE: DRAFT_MODEL, SFT: str(SFT_PATH), GRPO: str(GRPO_PATH)}[config]
+        draft = draft_path or {BASE: DRAFT_MODEL, SFT: str(SFT_PATH), GRPO: str(GRPO_PATH)}[config]
+        depth = guesses or 3
         args.extend(
             [
                 "--speculative-algorithm",
@@ -160,11 +198,11 @@ def server_args(config: Config) -> list[str]:
                 "--speculative-draft-model-path",
                 draft,
                 "--speculative-num-steps",
-                "3",
+                str(depth),
                 "--speculative-eagle-topk",
                 "1",
                 "--speculative-num-draft-tokens",
-                "4",
+                str(depth + 1),
             ]
         )
         if config == BASE:
@@ -190,8 +228,12 @@ async def await_health(session: aiohttp.ClientSession, process: asyncio.subproce
 
 
 @asynccontextmanager
-async def server(config: Config) -> AsyncIterator[aiohttp.ClientSession]:
-    process = await asyncio.create_subprocess_exec(*server_args(config), start_new_session=True)
+async def server(
+    config: Config, *, guesses: int | None = None, context: int = 2048, seed: int = SEED,
+    draft_path: str | None = None,
+) -> AsyncIterator[aiohttp.ClientSession]:
+    args = server_args(config, guesses=guesses, context=context, seed=seed, draft_path=draft_path)
+    process = await asyncio.create_subprocess_exec(*args, start_new_session=True)
     try:
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=240)) as session:
             await await_health(session, process)
@@ -210,17 +252,32 @@ async def server(config: Config) -> AsyncIterator[aiohttp.ClientSession]:
                 await process.wait()
 
 
+class Policy(StrictRecord):
+    temperature: float
+    max_new_tokens: Literal[256, 512, 1024]
+    force_length: bool = False
+
+    @field_validator("temperature")
+    @classmethod
+    def validate_temperature(cls, value: float) -> float:
+        if value not in (0.0, 0.7):
+            raise ValueError("Expected greedy 0.0 or sampled 0.7")
+        return value
+
+
 async def generate(
-    session: aiohttp.ClientSession, prompt: str, config: Config, *, warmup: bool = False
+    session: aiohttp.ClientSession, prompt: str, config: Config, *, warmup: bool = False,
+    policy: Policy | None = None,
 ) -> Observation:
+    limit = 8 if warmup else 256 if policy is None else policy.max_new_tokens
     payload = {
         "text": prompt,
         "stream": True,
         "sampling_params": {
-            "temperature": 0.0,
-            "max_new_tokens": 8 if warmup else 256,
-            "ignore_eos": warmup,
-            "stop": [] if warmup else ["\nclass ", "\ndef ", "\nif __name__", "\n```"],
+            "temperature": 0.0 if warmup or policy is None else policy.temperature,
+            "max_new_tokens": limit,
+            "ignore_eos": warmup or (policy is not None and policy.force_length),
+            "stop": [] if warmup or policy is not None else ["\nclass ", "\ndef ", "\nif __name__", "\n```"],
         },
     }
     trace = StreamTrace(perf_counter_ns(), config != BASELINE)
@@ -232,7 +289,7 @@ async def generate(
                 continue
             if line.strip() == b"data: [DONE]":
                 result = trace.result()
-                if result.tokens > (8 if warmup else 256):
+                if result.tokens > limit:
                     raise ValueError("Completion exceeded its token limit")
                 return result
             if not line.startswith(b"data: "):

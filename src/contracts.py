@@ -33,6 +33,9 @@ class Step(StrictRecord):
     step: PositiveInt
     mean_accept_length: Annotated[float, Field(ge=0, le=32)]
     reward_std: NonNegativeFloat
+    frac_reward_zero_std: Annotated[float, Field(ge=0, le=1)] | None = None
+    sampled_groups: PositiveInt | None = None
+    unique_proposals: Annotated[int, Field(ge=1, le=8)] | None = None
 
 
 class Measurement(StrictRecord):

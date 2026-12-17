@@ -66,3 +66,32 @@ def test_reject_float_ids_or_integer_logits() -> None:
         compute_acceptance_reward(logits([0]), torch.tensor([1.0]), 1)
     with pytest.raises(TypeError):
         compute_acceptance_reward(logits([0]).long(), torch.tensor([1]), 1)
+
+
+def test_eos_is_accepted_once_and_unused_rows_do_not_count() -> None:
+    ids = torch.tensor([1, 2, 3, 7, 4, 5])
+    rows = logits([0, 3, 7, 4, 5, 0])
+    rows[3:].fill_(torch.nan)
+    assert compute_acceptance_reward(rows, ids, 2, proposal_tokens=8, eos_token_id=7) == 2
+    rows[2] = logits([6])[0]
+    assert compute_acceptance_reward(rows, ids, 2, proposal_tokens=8, eos_token_id=7) == 1
+
+
+def test_single_proposal_horizon_caps_exact_match_prefix() -> None:
+    ids = torch.tensor([1, 2, 3, 4, 5, 6, 4, 3, 2, 1])
+    rows = logits([0, 3, 4, 5, 6, 4, 3, 2, 1, 0])
+    assert compute_acceptance_reward(rows, ids, 2, proposal_tokens=5, eos_token_id=7) == 5
+    assert compute_acceptance_reward(rows, ids, 2, proposal_tokens=8, eos_token_id=7) == 8
+
+
+def test_explicit_right_padding_and_mixed_prompt_lengths() -> None:
+    from src.rewards import batch_acceptance_rewards
+
+    ids = torch.tensor([[1, 2, 3, 7, -1], [1, 2, 3, 4, 5]])
+    rows = torch.stack((logits([0, 3, 7, 0, 0]), logits([2, 3, 4, 0, 0])))
+    rows[0, 3:].fill_(torch.nan)
+    mask = torch.tensor([[1, 1, 1, 1, 0], [1, 1, 1, 1, 1]])
+    assert batch_acceptance_rewards(rows, ids, mask, [2, 3], proposal_tokens=5, eos_token_id=7) == [2, 1]
+    mask[0] = torch.tensor([1, 1, 0, 1, 0])
+    with pytest.raises(ValueError, match="right padding"):
+        batch_acceptance_rewards(rows, ids, mask, [2, 3], proposal_tokens=5, eos_token_id=7)
