@@ -1,0 +1,222 @@
+{
+  "source": "synthetic",
+  "hardware": "Fixture only",
+  "sglang_version": "0.5.9",
+  "task_ids": [
+    "fixture/0",
+    "fixture/1",
+    "fixture/2",
+    "fixture/3"
+  ],
+  "measurements": [
+    {
+      "config": "7B_baseline",
+      "batch_size": 1,
+      "tok_per_sec": 57.4,
+      "mean_accept_length": null,
+      "ttft_ms": 22.0,
+      "itl_ms": 17.421602787456447,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 60.20905923344948
+    },
+    {
+      "config": "7B_baseline",
+      "batch_size": 8,
+      "tok_per_sec": 356.0,
+      "mean_accept_length": null,
+      "ttft_ms": 29.0,
+      "itl_ms": 22.471910112359552,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 9.707865168539326
+    },
+    {
+      "config": "7B_baseline",
+      "batch_size": 32,
+      "tok_per_sec": 1024.0,
+      "mean_accept_length": null,
+      "ttft_ms": 36.0,
+      "itl_ms": 31.25,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 3.375
+    },
+    {
+      "config": "7B_base_draft",
+      "batch_size": 1,
+      "tok_per_sec": 62.5,
+      "mean_accept_length": 1.54,
+      "ttft_ms": 24.0,
+      "itl_ms": 16.0,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 55.296
+    },
+    {
+      "config": "7B_base_draft",
+      "batch_size": 8,
+      "tok_per_sec": 373.0,
+      "mean_accept_length": 1.5,
+      "ttft_ms": 31.0,
+      "itl_ms": 21.447721179624665,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 9.265415549597856
+    },
+    {
+      "config": "7B_base_draft",
+      "batch_size": 32,
+      "tok_per_sec": 872.0,
+      "mean_accept_length": 1.46,
+      "ttft_ms": 38.0,
+      "itl_ms": 36.69724770642202,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 3.963302752293578
+    },
+    {
+      "config": "7B_sft_draft",
+      "batch_size": 1,
+      "tok_per_sec": 72.4,
+      "mean_accept_length": 2.18,
+      "ttft_ms": 26.0,
+      "itl_ms": 13.812154696132595,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 47.73480662983425
+    },
+    {
+      "config": "7B_sft_draft",
+      "batch_size": 8,
+      "tok_per_sec": 406.0,
+      "mean_accept_length": 2.14,
+      "ttft_ms": 33.0,
+      "itl_ms": 19.704433497536947,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 8.51231527093596
+    },
+    {
+      "config": "7B_sft_draft",
+      "batch_size": 32,
+      "tok_per_sec": 913.0,
+      "mean_accept_length": 2.1,
+      "ttft_ms": 40.0,
+      "itl_ms": 35.049288061336256,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 3.7853231106243155
+    },
+    {
+      "config": "7B_grpo_draft",
+      "batch_size": 1,
+      "tok_per_sec": 89.7,
+      "mean_accept_length": 2.93,
+      "ttft_ms": 28.0,
+      "itl_ms": 11.148272017837234,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 38.52842809364548
+    },
+    {
+      "config": "7B_grpo_draft",
+      "batch_size": 8,
+      "tok_per_sec": 484.0,
+      "mean_accept_length": 2.89,
+      "ttft_ms": 35.0,
+      "itl_ms": 16.52892561983471,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 7.140495867768595
+    },
+    {
+      "config": "7B_grpo_draft",
+      "batch_size": 32,
+      "tok_per_sec": 982.0,
+      "mean_accept_length": 2.85,
+      "ttft_ms": 42.0,
+      "itl_ms": 32.586558044806516,
+      "pass_at_1": 0.75,
+      "passed": [
+        "fixture/0",
+        "fixture/1",
+        "fixture/2"
+      ],
+      "request_count": 32,
+      "output_tokens": 3456,
+      "seconds": 3.519348268839104
+    }
+  ],
+  "sft_steps": 5,
+  "grpo_steps": 40,
+  "target_revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+  "draft_revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+  "evaluation_revision": "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544"
+}
